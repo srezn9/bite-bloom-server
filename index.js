@@ -71,6 +71,9 @@ async function run() {
     //   }
     // });
 
+    //
+
+    // top recipe
     app.get("/top-recipes", async (req, res) => {
       try {
         const result = await recipesCollection
@@ -83,6 +86,31 @@ async function run() {
         console.error("Failed to fetch top recipes", error);
         res.status(500).send({ error: "Failed to fetch top recipes" });
       }
+    });
+
+    // my recipe
+    app.get("/my-recipes", async (req, res) => {
+      const userEmail = req.query.email;
+      const recipes = await recipesCollection.find({ userEmail }).toArray();
+      res.send(recipes);
+    });
+
+    app.delete("/recipes/:id", async (req, res) => {
+      const id = req.params.id;
+      const result = await recipesCollection.deleteOne({
+        _id: new ObjectId(id),
+      });
+      res.send(result);
+    });
+
+    app.put("/recipes/:id", async (req, res) => {
+      const id = req.params.id;
+      const updatedRecipe = req.body;
+      const result = await recipesCollection.updateOne(
+        { _id: new ObjectId(id) },
+        { $set: updatedRecipe }
+      );
+      res.send(result);
     });
   } finally {
     // Ensures that the client will close when you finish/error
