@@ -106,15 +106,12 @@ async function run() {
     app.put("/recipes/:id", async (req, res) => {
       const id = req.params.id;
       const updatedRecipe = req.body;
-
-      const result = await recipesCollection.findOneAndUpdate(
+      const result = await recipesCollection.updateOne(
         { _id: new ObjectId(id) },
-        { $set: updatedRecipe },
-        { returnDocument: "after" }
+        { $set: updatedRecipe }
       );
-
-      res.send(result.value); // Send the updated document directly
-    });
+      res.send(result);
+    }); 
   } finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
