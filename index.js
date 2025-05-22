@@ -71,6 +71,19 @@ async function run() {
     //   }
     // });
 
+    app.get("/top-recipes", async (req, res) => {
+      try {
+        const result = await recipesCollection
+          .find()
+          .sort({ likeCount: -1 })
+          .limit(6)
+          .toArray();
+        res.send(result);
+      } catch (error) {
+        console.error("Failed to fetch top recipes", error);
+        res.status(500).send({ error: "Failed to fetch top recipes" });
+      }
+    });
   } finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
