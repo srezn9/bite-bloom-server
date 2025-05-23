@@ -56,22 +56,14 @@ async function run() {
       "Pinged your deployment. You successfully connected to MongoDB!"
     );
 
-    // app.put("/recipes/:id/like", async (req, res) => {
-    //   const recipeId = req.params.id;
-    //   console.log(recipeId);
-
-    //   try {
-    //     const result = await recipesCollection.updateOne(
-    //       { _id: new ObjectId(recipeId) },
-    //       { $inc: { likeCount: 1 } }
-    //     );
-    //     res.send(result);
-    //   } catch (error) {
-    //     res.status(500).send({ message: "Failed to like recipe", error });
-    //   }
-    // });
-
-    //
+    app.put("/recipes/:id/like", async (req, res) => {
+      const recipeId = req.params.id;
+      const result = await recipesCollection.updateOne(
+        { _id: new ObjectId(recipeId) },
+        { $inc: { likeCount: 1 } }
+      );
+      res.send(result);
+    });
 
     // top recipe
     app.get("/top-recipes", async (req, res) => {
@@ -111,7 +103,7 @@ async function run() {
         { $set: updatedRecipe }
       );
       res.send(result);
-    }); 
+    });
   } finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
