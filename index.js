@@ -58,14 +58,29 @@ async function run() {
 
     app.put("/recipes/:id/like", async (req, res) => {
       const recipeId = req.params.id;
-      const result = await recipesCollection.updateOne(
-        { _id: new ObjectId(recipeId) },
-        { $inc: { likeCount: 1 } }
-      );
-      res.send(result);
+      try {
+        
+        const recipe = await recipesCollection.findOne({
+          _id: new ObjectId(recipeId),
+        });
+
+        if (!recipe) return res.status(404).send({ error: "Recipe not found" });
+
+        const currentCount = parseInt(recipe.likeCount) || 0;
+
+        const result = await recipesCollection.updateOne(
+          { _id: new ObjectId(recipeId) },
+          { $set: { likeCount: currentCount + 1 } }
+        );
+
+        res.send(result);
+      } catch (error) {
+        console.error("Error updating like count:", error);
+        res.status(500).send({ error: "Failed to update like count" });
+      }
     });
 
-    // top recipe
+    // top-recipe
     app.get("/top-recipes", async (req, res) => {
       try {
         const result = await recipesCollection
@@ -80,7 +95,7 @@ async function run() {
       }
     });
 
-    // my recipe
+    // my-recipe
     app.get("/my-recipes", async (req, res) => {
       const userEmail = req.query.email;
       const recipes = await recipesCollection.find({ userEmail }).toArray();
